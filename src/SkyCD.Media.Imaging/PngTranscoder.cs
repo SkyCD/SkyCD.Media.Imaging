@@ -15,13 +15,20 @@ public static class PngTranscoder
             return null;
         }
 
-        using var data = SKData.CreateCopy(source.Span);
+        using var bitmap = IsTiff(source.Span)
+            ? TiffDecoder.TryDecode(source, maximumPixels)
+            : TryDecodeWithSkia(source.Span, maximumPixels);
+        using var png = bitmap?.Encode(SKEncodedImageFormat.Png, 100);
+        return png?.ToArray();
+    }
+
+    private static SKBitmap? TryDecodeWithSkia(ReadOnlySpan<byte> source, long maximumPixels)
+    {
+        using var data = SKData.CreateCopy(source);
         using var codec = SKCodec.Create(data);
         if (codec is null)
         {
-            return OperatingSystem.IsMacOS() && IsTiff(source.Span)
-                ? MacTiffPngConverter.TryConvert(source, maximumPixels)
-                : null;
+            return null;
         }
 
         var info = codec.Info;
@@ -30,9 +37,7 @@ public static class PngTranscoder
             return null;
         }
 
-        using var bitmap = SKBitmap.Decode(codec);
-        using var png = bitmap?.Encode(SKEncodedImageFormat.Png, 100);
-        return png?.ToArray();
+        return SKBitmap.Decode(codec);
     }
 
     private static bool IsTiff(ReadOnlySpan<byte> data) =>

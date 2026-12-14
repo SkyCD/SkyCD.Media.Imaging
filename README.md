@@ -9,4 +9,4 @@ Cover rendering failures derive from `ImageRenderingException`. Each concrete ex
 
 The main branch workflow tests, packs, and publishes the package. Update the version in the library project when preparing a new release.
 
-Use `PngTranscoder.TryConvert` to convert a supported encoded image to PNG. It keeps the first frame's original dimensions and transparency and applies the supplied pixel limit. On macOS it also handles AppKit TIFF icon data.
+Use `PngTranscoder.TryConvert` to convert a supported encoded image to PNG. It keeps the first frame's original dimensions and transparency and applies the supplied pixel limit. It decodes TIFF with LibTiff.NET on every platform and uses SkiaSharp for PNG encoding.
