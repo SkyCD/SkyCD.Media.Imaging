@@ -8,3 +8,5 @@ Shared .NET 10 imaging for SkyCD plugins, distributed through the SkyCD GitHub P
 Cover rendering failures derive from `ImageRenderingException`. Each concrete exception has a fixed message template and takes only the parameters for its failure.
 
 The main branch workflow tests, packs, and publishes the package. Update the version in the library project when preparing a new release.
+
+Use `PngTranscoder.TryConvert` to convert a supported encoded image to PNG. It keeps the first frame's original dimensions and transparency and applies the supplied pixel limit. On macOS it also handles AppKit TIFF icon data.
