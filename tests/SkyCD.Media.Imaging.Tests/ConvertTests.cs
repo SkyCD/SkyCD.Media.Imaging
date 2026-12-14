@@ -5,7 +5,7 @@ using Xunit;
 
 namespace SkyCD.Media.Imaging.Tests;
 
-public sealed class PngTranscoderTests
+public sealed class ConvertTests
 {
     [Fact]
     public void ConvertsKeepingDimensionsAndAlpha()
@@ -14,7 +14,7 @@ public sealed class PngTranscoderTests
         original.Erase(SKColors.Transparent);
         using var webp = original.Encode(SKEncodedImageFormat.Webp, 100);
 
-        var png = PngTranscoder.TryConvert(webp.ToArray(), 32);
+        var png = Convert.TryConvert(webp.ToArray(), ImageFormat.WebP, ImageFormat.Png, 32);
 
         Assert.NotNull(png);
         using var result = SKBitmap.Decode(png);
@@ -28,7 +28,7 @@ public sealed class PngTranscoderTests
     {
         using var original = new SKBitmap(8, 4);
         using var png = original.Encode(SKEncodedImageFormat.Png, 100);
-        Assert.Null(PngTranscoder.TryConvert(png.ToArray(), 31));
+        Assert.Null(Convert.TryConvert(png.ToArray(), ImageFormat.Png, ImageFormat.Png, 31));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class PngTranscoderTests
     {
         var tiff = CreateTiff();
 
-        var png = PngTranscoder.TryConvert(tiff, 4);
+        var png = Convert.TryConvert(tiff, ImageFormat.Tiff, ImageFormat.Png, 4);
 
         Assert.NotNull(png);
         using var bitmap = SKBitmap.Decode(png);
@@ -45,7 +45,36 @@ public sealed class PngTranscoderTests
         Assert.Equal(SKColors.Red, bitmap.GetPixel(0, 0));
         Assert.Equal(SKColors.Blue, bitmap.GetPixel(0, 1));
         Assert.Equal(new SKColor(0, 255, 0, 128), bitmap.GetPixel(1, 0));
-        Assert.Null(PngTranscoder.TryConvert(tiff, 3));
+        Assert.Null(Convert.TryConvert(tiff, ImageFormat.Tiff, ImageFormat.Png, 3));
+    }
+
+    [Theory]
+    [InlineData(ImageFormat.Png, SKEncodedImageFormat.Png)]
+    [InlineData(ImageFormat.Jpeg, SKEncodedImageFormat.Jpeg)]
+    [InlineData(ImageFormat.WebP, SKEncodedImageFormat.Webp)]
+    public void ConvertsToRequestedFormat(ImageFormat output, SKEncodedImageFormat expected)
+    {
+        var bytes = Convert.TryConvert(CreateTiff(), ImageFormat.Tiff, output, 4);
+
+        Assert.NotNull(bytes);
+        using var data = SKData.CreateCopy(bytes);
+        using var codec = SKCodec.Create(data);
+        Assert.NotNull(codec);
+        Assert.Equal(expected, codec.EncodedFormat);
+        Assert.Equal(2, codec.Info.Width);
+        Assert.Equal(2, codec.Info.Height);
+    }
+
+    [Fact]
+    public void RejectsMismatchedInputAndUnsupportedOutput()
+    {
+        using var bitmap = new SKBitmap(2, 2);
+        using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        var data = png.ToArray();
+
+        Assert.Null(Convert.TryConvert(data, ImageFormat.Jpeg, ImageFormat.Png, 4));
+        Assert.Null(Convert.TryConvert(data, ImageFormat.Tiff, ImageFormat.Png, 4));
+        Assert.Null(Convert.TryConvert(data, ImageFormat.Png, ImageFormat.Tiff, 4));
     }
 
     private static byte[] CreateTiff()

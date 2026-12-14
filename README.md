@@ -9,4 +9,11 @@ Cover rendering failures derive from `ImageRenderingException`. Each concrete ex
 
 The main branch workflow tests, packs, and publishes the package. Update the version in the library project when preparing a new release.
 
-Use `PngTranscoder.TryConvert` to convert a supported encoded image to PNG. It keeps the first frame's original dimensions and transparency and applies the supplied pixel limit. It decodes TIFF with LibTiff.NET on every platform and uses SkiaSharp for PNG encoding.
+Use `Convert.TryConvert` with the input and output `ImageFormat` enum values and a pixel limit.
+
+```csharp
+byte[]? png = SkyCD.Media.Imaging.Convert.TryConvert(
+    tiffBytes, ImageFormat.Tiff, ImageFormat.Png, maximumPixels: 16_000_000);
+```
+
+The converter reads TIFF, PNG, JPEG, WebP, ICO, BMP, and GIF. It writes PNG, JPEG, and WebP. It keeps the first frame's original dimensions, preserves transparency in PNG and WebP, and uses LibTiff.NET to decode TIFF on every platform.
