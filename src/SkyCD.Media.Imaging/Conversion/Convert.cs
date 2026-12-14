@@ -1,7 +1,7 @@
 using System;
 using SkiaSharp;
 
-namespace SkyCD.Media.Imaging;
+namespace SkyCD.Media.Imaging.Conversion;
 
 /// <summary>Converts the first frame of an encoded image without resizing it.</summary>
 public static class Convert

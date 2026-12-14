@@ -1,9 +1,10 @@
 using System.IO;
 using BitMiracle.LibTiff.Classic;
 using SkiaSharp;
+using SkyCD.Media.Imaging.Conversion;
 using Xunit;
 
-namespace SkyCD.Media.Imaging.Tests;
+namespace SkyCD.Media.Imaging.Tests.Conversion;
 
 public sealed class ConvertTests
 {

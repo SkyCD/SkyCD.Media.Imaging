@@ -4,7 +4,7 @@ using System.IO;
 using BitMiracle.LibTiff.Classic;
 using SkiaSharp;
 
-namespace SkyCD.Media.Imaging;
+namespace SkyCD.Media.Imaging.Conversion;
 
 internal static class TiffDecoder
 {
