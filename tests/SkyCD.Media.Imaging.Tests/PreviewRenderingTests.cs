@@ -1,9 +1,9 @@
 using System.Threading;
 using SkiaSharp;
-using SkyCD.Plugin.Imaging.Exceptions;
+using SkyCD.Media.Imaging.Exceptions;
 using Xunit;
 
-namespace SkyCD.Plugin.Imaging.Tests;
+namespace SkyCD.Media.Imaging.Tests;
 
 public sealed class PreviewRenderingTests
 {

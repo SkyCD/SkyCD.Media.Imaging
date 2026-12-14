@@ -16,11 +16,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet restore SkyCD.Plugin.Imaging.slnx --locked-mode
-      - run: dotnet format SkyCD.Plugin.Imaging.slnx --verify-no-changes --no-restore --verbosity minimal
-      - run: dotnet build SkyCD.Plugin.Imaging.slnx --configuration Release --no-restore
-      - run: dotnet test SkyCD.Plugin.Imaging.slnx --configuration Release --no-build
-      - run: dotnet pack src/SkyCD.Plugin.Imaging --configuration Release --no-build --output artifacts
+      - run: dotnet restore SkyCD.Media.Imaging.slnx --locked-mode
+      - run: dotnet format SkyCD.Media.Imaging.slnx --verify-no-changes --no-restore --verbosity minimal
+      - run: dotnet build SkyCD.Media.Imaging.slnx --configuration Release --no-restore
+      - run: dotnet test SkyCD.Media.Imaging.slnx --configuration Release --no-build
+      - run: dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output artifacts
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:

@@ -117,7 +117,7 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "skycd.plugin.imaging": {
+      "skycd.media.imaging": {
         "type": "Project",
         "dependencies": {
           "SkiaSharp": "[3.119.4, )",

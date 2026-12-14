@@ -1,4 +1,4 @@
-# SkyCD.Plugin.Imaging
+# SkyCD.Media.Imaging
 
 Shared .NET 10 imaging for SkyCD plugins, distributed through the SkyCD GitHub Packages NuGet feed.
 
