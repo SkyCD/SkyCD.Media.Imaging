@@ -6,13 +6,16 @@ namespace SkyCD.Media.Imaging;
 /// <summary>Converts the first frame of an encoded image without resizing it.</summary>
 public static class Convert
 {
+    private const long DefaultMaximumPixels = 16_777_216;
+
     /// <summary>
     /// Converts the supplied input format to PNG, JPEG, or WebP.
     /// Returns null if the data does not match the input format, the output format is unsupported,
-    /// or the image exceeds the pixel limit.
+    /// or the image exceeds the pixel limit. The default limit is 16,777,216 pixels.
     /// </summary>
     public static byte[]? TryConvert(
-        ReadOnlyMemory<byte> source, ImageFormat formatIn, ImageFormat formatOut, long maximumPixels)
+        ReadOnlyMemory<byte> source, ImageFormat formatIn, ImageFormat formatOut,
+        long maximumPixels = DefaultMaximumPixels)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
         var encoder = formatOut switch

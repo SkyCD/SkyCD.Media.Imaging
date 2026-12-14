@@ -14,7 +14,7 @@ public sealed class ConvertTests
         original.Erase(SKColors.Transparent);
         using var webp = original.Encode(SKEncodedImageFormat.Webp, 100);
 
-        var png = Convert.TryConvert(webp.ToArray(), ImageFormat.WebP, ImageFormat.Png, 32);
+        var png = Convert.TryConvert(webp.ToArray(), ImageFormat.WebP, ImageFormat.Png);
 
         Assert.NotNull(png);
         using var result = SKBitmap.Decode(png);
