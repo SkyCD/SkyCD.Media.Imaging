@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using SkiaSharp;
+using SkyCD.Media.Imaging.Documents;
 
 namespace SkyCD.Media.Imaging;
 

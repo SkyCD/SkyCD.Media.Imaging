@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SkyCD.Media.Imaging;
+namespace SkyCD.Media.Imaging.Documents;
 
 /// <summary>Token helpers shared by the page renderers.</summary>
 /// <remarks>
