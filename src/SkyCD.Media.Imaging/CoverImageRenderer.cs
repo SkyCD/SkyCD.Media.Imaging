@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
 using SkiaSharp;
-using SkyCD.Plugin.Imaging.Exceptions;
+using SkyCD.Media.Imaging.Exceptions;
 
-namespace SkyCD.Plugin.Imaging;
+namespace SkyCD.Media.Imaging;
 
 /// <summary>
 /// Turns an encoded source image into an opaque JPEG whose longest edge is at most the configured size.

@@ -1,4 +1,4 @@
-namespace SkyCD.Plugin.Imaging.Exceptions;
+namespace SkyCD.Media.Imaging.Exceptions;
 
 public sealed class EmptyImageDimensionsException : ImageRenderingException
 {

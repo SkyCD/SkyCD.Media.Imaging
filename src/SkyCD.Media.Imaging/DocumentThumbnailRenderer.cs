@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using SkiaSharp;
 
-namespace SkyCD.Plugin.Imaging;
+namespace SkyCD.Media.Imaging;
 
 /// <summary>
 /// Draws flowing text onto one white A-series page shared by every text preview plugin.

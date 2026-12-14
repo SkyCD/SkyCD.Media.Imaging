@@ -1,8 +1,0 @@
-<Solution>
-    <Folder Name="/src/">
-        <Project Path="src/SkyCD.Plugin.Imaging/SkyCD.Plugin.Imaging.csproj"/>
-    </Folder>
-    <Folder Name="/tests/">
-        <Project Path="tests/SkyCD.Plugin.Imaging.Tests/SkyCD.Plugin.Imaging.Tests.csproj"/>
-    </Folder>
-</Solution>

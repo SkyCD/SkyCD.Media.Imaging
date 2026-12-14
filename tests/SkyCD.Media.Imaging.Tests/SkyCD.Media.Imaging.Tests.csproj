@@ -12,6 +12,6 @@
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1"/>
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\src\SkyCD.Plugin.Imaging\SkyCD.Plugin.Imaging.csproj"/>
+        <ProjectReference Include="..\..\src\SkyCD.Media.Imaging\SkyCD.Media.Imaging.csproj"/>
     </ItemGroup>
 </Project>
