@@ -104,8 +104,6 @@ dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output 
 - Run `dotnet format SkyCD.Media.Imaging.slnx --verify-no-changes` before committing, and update `<Version>` in the library project when the change should ship as a new package version.
 - New NuGet dependencies must pass the SkyCD license gate, which accepts permissive licenses and rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC: <https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>.
 
-This repository is licensed under MIT, as recorded in `LICENSE` and in the package's `PackageLicenseExpression`.
-
 ## Third-party licenses
 
 | Component | Role here | License | Upstream |
