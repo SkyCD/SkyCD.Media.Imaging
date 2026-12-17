@@ -26,7 +26,7 @@ dotnet add package SkyCD.Media.Imaging
 
 SkyCD consumer repositories add the feed under the source name `skycd` and list `SkyCD.Media.Imaging` in a `packageSourceMapping` entry for it, which keeps SkyCD packages on that feed and everything else on nuget.org.
 
-The repository has no tags and no GitHub releases, so there is no released version to name. The version string comes from `<Version>0.1.1</Version>` in the library project, which the `pack` step feeds to `dotnet nuget push --skip-duplicate`. Add `--version 0.1.1` only when you know that build is on the feed, otherwise use the path below.
+The `publish` job creates a `v<version>` git tag and a GitHub release on the commit that produced each published package, so `0.1.1` is tagged `v0.1.1`. The version string comes from `<Version>0.1.1</Version>` in the library project, which the `pack` step feeds to `dotnet nuget push --skip-duplicate`. Add `--version 0.1.1` only when you know that build is on the feed, otherwise use the path below.
 
 ### From source
 
