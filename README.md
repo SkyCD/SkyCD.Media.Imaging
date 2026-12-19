@@ -42,7 +42,7 @@ dotnet nuget add source "$(pwd)/artifacts" --name skycd-imaging-local
 
 ## Usage
 
-`Conversion/` holds `Convert` and `ImageFormat` and the internal TIFF decoder, `Covers/` and `Documents/` hold the cover and page renderers, and `Exceptions/` holds the rendering exception hierarchy. Published types sit in three namespaces: `SkyCD.Media.Imaging.Conversion` for the converter, `SkyCD.Media.Imaging` for `CoverImageRenderer`, `DocumentThumbnailRenderer` and `DocumentTextStyle`, and `SkyCD.Media.Imaging.Exceptions` for the failures.
+Types sit in three namespaces: `SkyCD.Media.Imaging` for `CoverImageRenderer`, `DocumentThumbnailRenderer` and `DocumentTextStyle`, `SkyCD.Media.Imaging.Conversion` for the converter, and `SkyCD.Media.Imaging.Exceptions` for the failures.
 
 ```csharp
 using System.Threading;
@@ -52,6 +52,8 @@ using SkyCD.Media.Imaging;
 byte[] jpeg = CoverImageRenderer.Render(
     source, 240, 4_000_000, 90, "the cover", CancellationToken.None);
 ```
+
+Draw and encode a blank document page:
 
 ```csharp
 using SkyCD.Media.Imaging;
@@ -64,6 +66,8 @@ if (page is not null)
 }
 ```
 
+Convert a TIFF image to PNG:
+
 ```csharp
 using SkyCD.Media.Imaging.Conversion;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
@@ -71,10 +75,10 @@ using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 byte[]? png = ImageConvert.TryConvert(tiffBytes, ImageFormat.Tiff, ImageFormat.Png);
 ```
 
-- `Render` throws instead of returning null. Unrecognised container, empty dimensions, a budget overflow, decode failure, surface allocation failure and encode failure map to `UnrecognizedImageContainerException`, `EmptyImageDimensionsException`, `ImagePixelLimitExceededException`, `ImageDecodeException`, `ImageSurfaceAllocationException` and `ImageEncodeException`. All six derive from the abstract `ImageRenderingException`, whose constructor is `private protected`, and each has a fixed message template with `subject` written into it verbatim.
-- `TryConvert` converts the first frame and leaves its dimensions alone. It returns null for empty input, an output format other than PNG, JPEG or WebP, bytes that do not match the declared `ImageFormat`, or a pixel count above `maximumPixels`, which defaults to 16,777,216 pixels. It throws `ArgumentOutOfRangeException` for a `maximumPixels` of zero or less. TIFF input must begin with the `II*\0` or `MM\0*` magic and is decoded by LibTiff.NET on every platform, where the decoder also refuses a raster above the smaller of `maximumPixels` and the `Array.MaxLength / 4` allocation cap; output is encoded at quality 100 with transparency preserved for PNG and WebP.
+- `Render` throws instead of returning null. Unrecognised container, empty dimensions, a budget overflow, decode failure, surface allocation failure and encode failure map to `UnrecognizedImageContainerException`, `EmptyImageDimensionsException`, `ImagePixelLimitExceededException`, `ImageDecodeException`, `ImageSurfaceAllocationException` and `ImageEncodeException`. All six derive from `ImageRenderingException` and carry a fixed message template with `subject` written into it verbatim.
+- `TryConvert` converts the first frame and leaves its dimensions alone. It returns null for empty input, an output format other than PNG, JPEG or WebP, bytes that do not match the declared `ImageFormat`, or a pixel count above `maximumPixels`, which defaults to 16,777,216 pixels. It throws `ArgumentOutOfRangeException` for a `maximumPixels` of zero or less. TIFF input must begin with the `II*\0` or `MM\0*` magic and is decoded by LibTiff.NET on every platform; the decoder also refuses a raster above the smaller of `maximumPixels` and the `Array.MaxLength / 4` allocation cap. Output is encoded at quality 100 with transparency preserved for PNG and WebP.
 - The document page reports, it does not fail. `TryCreate` returns null when the surface or the `sans-serif` typeface is unavailable, `EncodePng` returns null while `DrawnCharacters` is zero, and `TryDrawText` and `TryDrawToken` return false once the baseline passes the bottom margin (`IsFinished`) or `maxCharacters` is reached. Page metrics come from the width alone: margin `max(8, width / 12)`, font size `max(8, width / 40)`, line height `1.35` times the font size, height the width rounded to the A-series aspect.
-- Cancellation and disposal are explicit. `Render` and `TryDrawText` take a `CancellationToken` and test it between stages, not inside Skia; `TryDrawToken` has no token. `DocumentThumbnailRenderer` is `IDisposable` and owns its surface, paints, fonts and typefaces, and it keeps the draw cursor and character count as instance state, so one page is drawn by one caller and disposed by it.
+- `Render` and `TryDrawText` take a `CancellationToken` and test it between stages, not inside Skia; `TryDrawToken` has no token. `DocumentThumbnailRenderer` is `IDisposable` and owns its surface, paints, fonts and typefaces, and it keeps the draw cursor and character count as instance state, so one page is drawn by one caller and disposed by it.
 
 ## Testing & Quality
 
