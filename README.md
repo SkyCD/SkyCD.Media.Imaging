@@ -106,7 +106,6 @@ dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output 
 - Start each commit message with the issue number in brackets, for example `[12] Raise the default pixel budget for very large scans`.
 - Open a pull request against `main` and start its body with `Fixes #<issue-number>: <issue title>`, listing the commands you ran from Testing & Quality.
 - Run `dotnet format SkyCD.Media.Imaging.slnx --verify-no-changes` before committing, and update `<Version>` in the library project when the change should ship as a new package version.
-- New NuGet dependencies must pass the SkyCD license gate, which accepts permissive licenses and rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC: <https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>.
 
 ## Third-party licenses
 
