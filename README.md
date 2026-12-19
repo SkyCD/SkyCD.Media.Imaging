@@ -93,7 +93,7 @@ dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output 
 ```
 
 - The single `package` job runs on `ubuntu-latest`, with `actions/setup-dotnet@v6` reading `global.json`. The `publish` job also runs on `ubuntu-latest`, requests `packages: write`, and installs the .NET SDK version the workflow pins; the workflow default is `permissions: contents: read`.
-- On a push, `actions/upload-artifact@v7` uploads `artifacts/*.nupkg` with `if-no-files-found: error`, and the `publish` job pushes it to `https://nuget.pkg.github.com/SkyCD/index.json` with `--skip-duplicate`. This workflow has no license, SBOM or signing gate.
+- On a push, `actions/upload-artifact@v7` uploads `artifacts/*.nupkg` with `if-no-files-found: error`, and the `publish` job pushes it to `https://nuget.pkg.github.com/SkyCD/index.json` with `--skip-duplicate`. This workflow has no SBOM or signing gate.
 - `tests/SkyCD.Media.Imaging.Tests` sets `Nullable` to `enable` and `ImplicitUsings` to `disable`, and runs on xUnit: `xunit` 2.9.3, `xunit.runner.visualstudio` 4.0.1, `Microsoft.NET.Test.Sdk` 18.11.0, `coverlet.collector` 10.1.0. Seven `[Fact]` methods and two `[Theory]` methods with five `[InlineData]` rows give twelve cases.
 - The tests assert outputs. The cover tests assert the JPEG container, the exact downscaled size, a white pixel at the origin, and two exception messages; the converter tests assert size and alpha preservation, the pixel limit boundary at 31 versus 32 pixels, and the rejection of a mismatched input format and of an unsupported output format; the document test asserts that `EncodePng` returns null before any drawing, the drawn character count, and a 200x283 PNG.
 - Restore is locked: `Directory.Build.props` sets `RestorePackagesWithLockFile`, and both projects commit a `packages.lock.json` with resolved versions and content hashes, which is what `--locked-mode` checks against. The library pins `SkiaSharp` 3.119.4, `SkiaSharp.NativeAssets.Linux` 3.119.4 and `BitMiracle.LibTiff.NET` 2.4.660 in `src/SkyCD.Media.Imaging/SkyCD.Media.Imaging.csproj`.
@@ -106,7 +106,6 @@ dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output 
 - Start each commit message with the issue number in brackets, for example `[12] Raise the default pixel budget for very large scans`.
 - Open a pull request against `main` and start its body with `Fixes #<issue-number>: <issue title>`, listing the commands you ran from Testing & Quality.
 - Run `dotnet format SkyCD.Media.Imaging.slnx --verify-no-changes` before committing, and update `<Version>` in the library project when the change should ship as a new package version.
-- New NuGet dependencies must pass the SkyCD license gate, which accepts permissive licenses and rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC: <https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>.
 
 ## Third-party licenses
 
