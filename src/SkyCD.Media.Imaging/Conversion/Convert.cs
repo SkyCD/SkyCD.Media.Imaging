@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace SkyCD.Media.Imaging.Conversion;
 
-/// <summary>Converts the first frame of an encoded image without resizing it.</summary>
+/// <summary>Converts and resizes the first frame of an encoded image.</summary>
 public static class Convert
 {
     private const long DefaultMaximumPixels = 16_777_216;
@@ -34,6 +34,36 @@ public static class Convert
             ? TryDecodeTiff(source, maximumPixels)
             : TryDecodeWithSkia(source.Span, formatIn, maximumPixels);
         using var encoded = bitmap?.Encode(encoder.Value, 100);
+        return encoded?.ToArray();
+    }
+
+    /// <summary>
+    /// Resizes the first frame of an encoded image to the exact requested dimensions and encodes it as PNG.
+    /// Nearest-neighbor sampling preserves pixel art; linear sampling is the default.
+    /// </summary>
+    public static byte[]? TryResizeToPng(ReadOnlyMemory<byte> source, int width, int height,
+        bool nearestNeighbor = false, long maximumPixels = DefaultMaximumPixels)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
+        if (source.IsEmpty || (long)width * height > maximumPixels)
+        {
+            return null;
+        }
+
+        using var data = SKData.CreateCopy(source.Span);
+        using var codec = SKCodec.Create(data);
+        if (codec is null || codec.Info.Width <= 0 || codec.Info.Height <= 0 ||
+            (long)codec.Info.Width * codec.Info.Height > maximumPixels)
+        {
+            return null;
+        }
+
+        using var bitmap = SKBitmap.Decode(codec);
+        using var resized = bitmap?.Resize(new SKImageInfo(width, height),
+            new SKSamplingOptions(nearestNeighbor ? SKFilterMode.Nearest : SKFilterMode.Linear));
+        using var encoded = resized?.Encode(SKEncodedImageFormat.Png, 100);
         return encoded?.ToArray();
     }
 

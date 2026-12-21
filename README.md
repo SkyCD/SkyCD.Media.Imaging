@@ -80,6 +80,19 @@ byte[]? png = ImageConvert.TryConvert(tiffBytes, ImageFormat.Tiff, ImageFormat.P
 - The document page reports, it does not fail. `TryCreate` returns null when the surface or the `sans-serif` typeface is unavailable, `EncodePng` returns null while `DrawnCharacters` is zero, and `TryDrawText` and `TryDrawToken` return false once the baseline passes the bottom margin (`IsFinished`) or `maxCharacters` is reached. Page metrics come from the width alone: margin `max(8, width / 12)`, font size `max(8, width / 40)`, line height `1.35` times the font size, height the width rounded to the A-series aspect.
 - `Render` and `TryDrawText` take a `CancellationToken` and test it between stages, not inside Skia; `TryDrawToken` has no token. `DocumentThumbnailRenderer` is `IDisposable` and owns its surface, paints, fonts and typefaces, and it keeps the draw cursor and character count as instance state, so one page is drawn by one caller and disposed by it.
 
+### Portable file artwork and raster resizing
+
+```csharp
+using SkyCD.Media.Imaging.Icons;
+using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
+
+byte[]? fileIcon = FileTypeIconRenderer.RenderFileType(".pdf", 32);
+byte[]? installationPackage = FileTypeIconRenderer.RenderInstallationPackage(32);
+byte[]? resized = ImageConvert.TryResizeToPng(encodedImage, 64, 64, nearestNeighbor: true);
+```
+
+The icon renderer produces self-contained PNGs at the requested size (1–256 pixels). The resizing operation preserves the requested dimensions, supports linear or nearest-neighbor sampling, and enforces a decoded-pixel budget. File-type artwork incorporates BSD-2-Clause artwork from SkyCD, with the original license included in the package.
+
 ## Testing & Quality
 
 `.github/workflows/ci.yml`, displayed as "Imaging package", runs these commands in this order:
