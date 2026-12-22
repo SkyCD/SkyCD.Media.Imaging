@@ -13,7 +13,7 @@ public static class FileTypeIconRenderer
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelSize, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelSize, 256);
         var normalized = (extension ?? string.Empty).Trim().TrimStart('.').ToLowerInvariant();
-        var template = CreateExtensionBitmap(normalized);
+        var template = RenderFileTypeTemplatePng(normalized);
         return pixelSize == TemplateSize || template is null
             ? template
             : Conversion.Convert.TryResizeToPng(template, pixelSize, pixelSize, nearestNeighbor: true);
@@ -24,17 +24,17 @@ public static class FileTypeIconRenderer
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelSize, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelSize, 256);
-        return RenderArchiveIcon(pixelSize);
+        return RenderArchiveIconPng(pixelSize);
     }
 
-    private static byte[]? CreateExtensionBitmap(string ext)
+    private static byte[]? RenderFileTypeTemplatePng(string ext)
     {
         try
         {
             return ext switch
             {
-                "zip" or "7z" or "rar" or "tar" or "gz" or "bz2" or "xz" or "cab" or "tgz" => RenderArchiveIcon(),
-                _ => RenderFileIcon(GetCategoryColor(ext))
+                "zip" or "7z" or "rar" or "tar" or "gz" or "bz2" or "xz" or "cab" or "tgz" => RenderArchiveIconPng(),
+                _ => RenderDocumentIconPng(GetCategoryColor(ext))
             };
         }
         catch
@@ -85,7 +85,7 @@ public static class FileTypeIconRenderer
         _ => 0xFF78909C // Cool Gray
     };
 
-    private static byte[]? RenderFileIcon(uint accentColor)
+    private static byte[]? RenderDocumentIconPng(uint accentColor)
     {
         const int width = 16;
         const int height = 16;
@@ -147,10 +147,10 @@ public static class FileTypeIconRenderer
             }
         }
 
-        return CreateBitmap(pixels, width, height);
+        return EncodeBgraPixelsAsPng(pixels, width, height);
     }
 
-    private static byte[]? RenderArchiveIcon(int? installerSize = null)
+    private static byte[]? RenderArchiveIconPng(int? installerSize = null)
     {
         const int size = 16;
         const uint outline = 0xFF795335;
@@ -187,7 +187,7 @@ public static class FileTypeIconRenderer
                 }
             }
 
-            return CreateBitmap(scaled, pixelSize, pixelSize);
+            return EncodeBgraPixelsAsPng(scaled, pixelSize, pixelSize);
         }
         else
         {
@@ -195,10 +195,10 @@ public static class FileTypeIconRenderer
             Array.Fill(pixels, label, 9 * size + 6, 4);
         }
 
-        return CreateBitmap(pixels, size, size);
+        return EncodeBgraPixelsAsPng(pixels, size, size);
     }
 
-    private static byte[]? CreateBitmap(uint[] pixels, int width, int height)
+    private static byte[]? EncodeBgraPixelsAsPng(uint[] pixels, int width, int height)
     {
         using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
         pixels.AsSpan().CopyTo(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bitmap.GetPixelSpan()));
