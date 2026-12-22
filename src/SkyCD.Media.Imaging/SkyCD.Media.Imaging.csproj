@@ -7,13 +7,12 @@
         <Authors>SkyCD</Authors>
         <Description>Shared cover image and document thumbnail rendering for SkyCD plugins.</Description>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Media.Imaging</RepositoryUrl>
-        <PackageLicenseExpression>MIT AND BSD-2-Clause</PackageLicenseExpression>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="../../LICENSE;../../README.md;Icons/LICENSE-SkyCD.txt;Icons/LICENSE-MaterialIconTheme.txt" Pack="true" PackagePath="" />
+        <None Include="../../LICENSE;../../README.md" Pack="true" PackagePath="" />
         <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
-        <PackageReference Include="IconifyBundle.MaterialIconTheme" Version="0.3.1" />
         <PackageReference Include="Svg.Skia" Version="5.1.1" />
         <PackageReference Include="SkiaSharp" Version="3.119.4" />
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />

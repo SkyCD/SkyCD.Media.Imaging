@@ -1,6 +1,6 @@
-using System.Linq;
+using System.IO;
 using SkiaSharp;
-using SkyCD.Media.Imaging.Icons;
+using SkyCD.Media.Imaging.Rendering;
 using Xunit;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 
@@ -23,73 +23,20 @@ public sealed class RasterResizeTests
         Assert.Null(ImageConvert.TryResizeToPng(png.ToArray(), 8, 4, maximumPixels: 31));
     }
 
-    [Theory]
-    [InlineData("pdf", 16)]
-    [InlineData(".ZIP", 32)]
-    [InlineData("unknown", 24)]
-    [InlineData("docx", 16)]
-    [InlineData("xlsx", 16)]
-    [InlineData("pptx", 16)]
-    [InlineData("cs", 16)]
-    [InlineData("js", 16)]
-    [InlineData("java", 16)]
-    [InlineData("css", 16)]
-    [InlineData("json", 16)]
-    [InlineData("py", 16)]
-    [InlineData("mp3", 16)]
-    [InlineData("mp4", 16)]
-    [InlineData("png", 16)]
-    [InlineData("iso", 16)]
-    [InlineData("exe", 16)]
-    [InlineData("msi", 16)]
-    [InlineData("dll", 16)]
-    [InlineData("db", 16)]
-    [InlineData("ttf", 16)]
-    [InlineData("log", 16)]
-    [InlineData("readme", 16)]
-    [InlineData("fs", 16)]
-    [InlineData("vb", 16)]
-    [InlineData("ts", 16)]
-    [InlineData("html", 16)]
-    [InlineData("xml", 16)]
-    [InlineData("sass", 16)]
-    [InlineData("yaml", 16)]
-    [InlineData("toml", 16)]
-    [InlineData("php", 16)]
-    [InlineData("swift", 16)]
-    [InlineData("rb", 16)]
-    [InlineData("go", 16)]
-    [InlineData("rs", 16)]
-    [InlineData("sh", 16)]
-    public void RendersFileTypeAtRequestedSize(string extension, int size)
-    {
-        using var bitmap = SKBitmap.Decode(FileTypeIconRenderer.RenderFileType(extension, size));
-        Assert.NotNull(bitmap);
-        Assert.Equal(size, bitmap.Width);
-        Assert.Equal(size, bitmap.Height);
-        Assert.Contains(bitmap.Pixels, pixel => pixel.Alpha > 0);
-    }
-
     [Fact]
-    public void RendersDistinctFileTypeArtwork()
+    public void RasterizesSvgWithTransparentPaddingAndPixelBudget()
     {
-        string[] extensions = ["pdf", "docx", "xlsx", "mp3", "mp4", "png", "cs", "exe", "zip", "unknown"];
-        var images = extensions.Select(extension => FileTypeIconRenderer.RenderFileType(extension)).ToArray();
-        Assert.All(images, image => Assert.NotNull(image));
-        Assert.Equal(images.Length, images.Select(image => System.Convert.ToBase64String(image!)).Distinct().Count());
-        Assert.Equal(FileTypeIconRenderer.RenderFileType("zip"), FileTypeIconRenderer.RenderFileType(" .ZIP "));
-    }
-
-    [Fact]
-    public void RendersInstallerAndArchiveAsDistinctImages()
-    {
-        var installer = FileTypeIconRenderer.RenderInstallationPackage();
-        var archive = FileTypeIconRenderer.RenderFileType("zip");
-        Assert.NotNull(installer);
-        Assert.NotNull(archive);
-        Assert.False(installer.SequenceEqual(archive));
-        using var bitmap = SKBitmap.Decode(installer);
-        Assert.Contains(bitmap.Pixels, pixel => pixel.Alpha > 0);
-        Assert.Equal(installer, FileTypeIconRenderer.RenderFileType("msi"));
+        using var source = new MemoryStream(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'><path fill='#ff0000' d='M0 0h12v6H0z'/></svg>"u8.ToArray());
+        var png = SvgRasterizer.RenderPng(source, 32, 32);
+        Assert.NotNull(png);
+        using var bitmap = SKBitmap.Decode(png);
+        Assert.Equal(32, bitmap.Width);
+        Assert.Equal(32, bitmap.Height);
+        Assert.Equal(SKColors.Red, bitmap.GetPixel(16, 16));
+        Assert.Equal(0, bitmap.GetPixel(16, 0).Alpha);
+        Assert.True(source.CanRead);
+        source.Position = 0;
+        Assert.Null(SvgRasterizer.RenderPng(source, 32, 32, maximumPixels: 1023));
     }
 }

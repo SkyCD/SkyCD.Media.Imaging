@@ -80,18 +80,17 @@ byte[]? png = ImageConvert.TryConvert(tiffBytes, ImageFormat.Tiff, ImageFormat.P
 - The document page reports, it does not fail. `TryCreate` returns null when the surface or the `sans-serif` typeface is unavailable, `EncodePng` returns null while `DrawnCharacters` is zero, and `TryDrawText` and `TryDrawToken` return false once the baseline passes the bottom margin (`IsFinished`) or `maxCharacters` is reached. Page metrics come from the width alone: margin `max(8, width / 12)`, font size `max(8, width / 40)`, line height `1.35` times the font size, height the width rounded to the A-series aspect.
 - `Render` and `TryDrawText` take a `CancellationToken` and test it between stages, not inside Skia; `TryDrawToken` has no token. `DocumentThumbnailRenderer` is `IDisposable` and owns its surface, paints, fonts and typefaces, and it keeps the draw cursor and character count as instance state, so one page is drawn by one caller and disposed by it.
 
-### Portable file artwork and raster resizing
+### SVG rasterization and raster resizing
 
 ```csharp
-using SkyCD.Media.Imaging.Icons;
+using SkyCD.Media.Imaging.Rendering;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 
-byte[]? fileIcon = FileTypeIconRenderer.RenderFileType(".pdf", 32);
-byte[]? installationPackage = FileTypeIconRenderer.RenderInstallationPackage(32);
+byte[]? png = SvgRasterizer.RenderPng(svgStream, 64, 64);
 byte[]? resized = ImageConvert.TryResizeToPng(encodedImage, 64, 64, nearestNeighbor: true);
 ```
 
-The icon renderer uses [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) artwork from `IconifyBundle.MaterialIconTheme` and rasterizes it with Svg.Skia directly at the requested size (1–256 pixels). The resizing operation independently supports linear or nearest-neighbor sampling and enforces a decoded-pixel budget. The Material Icon Theme MIT license and the license for the file-extension associations adapted from SkyCD are included in the package.
+SVG artwork is rasterized directly at the requested dimensions with transparent padding and preserved aspect ratio. Raster resizing supports linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
 
 ## Testing & Quality
 
