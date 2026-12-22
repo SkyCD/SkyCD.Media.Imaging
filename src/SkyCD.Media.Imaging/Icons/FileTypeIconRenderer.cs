@@ -1,207 +1,94 @@
-// Portable file-type artwork adapted from SkyCD (BSD-2-Clause, Copyright (c) 2004, MekDrop).
+// Extension associations adapted from SkyCD (BSD-2-Clause, Copyright (c) 2004, MekDrop).
 using System;
+using IconifyBundle;
 using SkiaSharp;
+using Svg.Skia;
 
 namespace SkyCD.Media.Imaging.Icons;
 
+/// <summary>Renders Material Icon Theme file-type artwork into transparent PNG images.</summary>
 public static class FileTypeIconRenderer
 {
-    private const int TemplateSize = 16;
-    /// <summary>Renders a generic file-type icon as PNG, using a color associated with the extension.</summary>
-    public static byte[]? RenderFileType(string? extension, int pixelSize = TemplateSize)
+    private const int DefaultPixelSize = 16;
+
+    /// <summary>Renders an icon for a file extension, or a generic document icon for an unknown extension.</summary>
+    public static byte[]? RenderFileType(string? extension, int pixelSize = DefaultPixelSize)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(pixelSize, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelSize, 256);
         var normalized = (extension ?? string.Empty).Trim().TrimStart('.').ToLowerInvariant();
-        var template = RenderFileTypeTemplatePng(normalized);
-        return pixelSize == TemplateSize || template is null
-            ? template
-            : Conversion.Convert.TryResizeToPng(template, pixelSize, pixelSize, nearestNeighbor: true);
+        return RenderPng(GetFileTypeIcon(normalized), pixelSize);
     }
 
-    /// <summary>Renders an installation package with a download arrow as PNG.</summary>
-    public static byte[]? RenderInstallationPackage(int pixelSize = TemplateSize)
+    /// <summary>Renders the installation package icon as PNG.</summary>
+    public static byte[]? RenderInstallationPackage(int pixelSize = DefaultPixelSize) =>
+        RenderPng(MaterialIconTheme.Installation, pixelSize);
+
+    private static Icon GetFileTypeIcon(string extension) => extension switch
+    {
+        "pdf" => MaterialIconTheme.Pdf,
+        "doc" or "docx" or "odt" or "rtf" or "pages" => MaterialIconTheme.Word,
+        "xls" or "xlsx" or "csv" or "tsv" or "ods" or "numbers" => MaterialIconTheme.Table,
+        "ppt" or "pptx" or "odp" or "key" => MaterialIconTheme.Powerpoint,
+        "md" or "markdown" => MaterialIconTheme.Markdown,
+        "readme" or "nfo" => MaterialIconTheme.Markdown,
+        "log" => MaterialIconTheme.Log,
+        "cs" or "csproj" => MaterialIconTheme.Csharp,
+        "fs" => MaterialIconTheme.Fsharp,
+        "vb" or "sln" or "vbproj" => MaterialIconTheme.Visualstudio,
+        "js" or "jsx" or "mjs" => MaterialIconTheme.Javascript,
+        "ts" or "tsx" => MaterialIconTheme.Typescript,
+        "html" or "htm" => MaterialIconTheme.Html,
+        "xml" => MaterialIconTheme.Xml,
+        "css" => MaterialIconTheme.Css,
+        "scss" or "sass" => MaterialIconTheme.Sass,
+        "yaml" or "yml" => MaterialIconTheme.Yaml,
+        "toml" => MaterialIconTheme.Toml,
+        // The JSON glyph in this pack version has an invalid viewport; use the configuration glyph.
+        "json" or "ini" or "config" => MaterialIconTheme.Settings,
+        "py" or "pyw" => MaterialIconTheme.Python,
+        "java" => MaterialIconTheme.Java,
+        "php" => MaterialIconTheme.Php,
+        "swift" => MaterialIconTheme.Swift,
+        "rb" => MaterialIconTheme.Ruby,
+        "go" => MaterialIconTheme.Go,
+        "rs" => MaterialIconTheme.Rust,
+        "sh" or "bat" or "cmd" or "ps1" or "psm1" => MaterialIconTheme.Console,
+        "mp3" or "wav" or "aac" or "ogg" or "flac" or "m4a" or "wma" or "mid" or "midi" or "pls" or "m3u" or "xspf" => MaterialIconTheme.Audio,
+        "mp4" or "mkv" or "avi" or "wmv" or "mov" or "webm" or "mpg" or "mpeg" or "3gp" or "m4v" => MaterialIconTheme.Video,
+        "png" or "jpg" or "jpeg" or "gif" or "bmp" or "svg" or "ico" or "webp" or "tiff" or "psd" or "ai" or "raw" => MaterialIconTheme.Image,
+        "iso" or "img" or "vhd" or "vhdx" or "bin" or "cue" or "dmg" => MaterialIconTheme.Disc,
+        "exe" or "com" => MaterialIconTheme.Exe,
+        "msi" => MaterialIconTheme.Installation,
+        "dll" or "sys" or "so" or "dylib" => MaterialIconTheme.Dll,
+        "db" or "sqlite" or "sqlite3" or "mdb" or "accdb" or "sql" or "dbf" => MaterialIconTheme.Database,
+        "ttf" or "otf" or "woff" or "woff2" or "eot" => MaterialIconTheme.Font,
+        "zip" or "7z" or "rar" or "tar" or "gz" or "bz2" or "xz" or "cab" or "tgz" => MaterialIconTheme.Zip,
+        _ => MaterialIconTheme.Document
+    };
+
+    private static byte[]? RenderPng(Icon icon, int pixelSize)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelSize, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelSize, 256);
-        return RenderArchiveIconPng(pixelSize);
-    }
 
-    private static byte[]? RenderFileTypeTemplatePng(string ext)
-    {
-        try
-        {
-            return ext switch
-            {
-                "zip" or "7z" or "rar" or "tar" or "gz" or "bz2" or "xz" or "cab" or "tgz" => RenderArchiveIconPng(),
-                _ => RenderDocumentIconPng(GetCategoryColor(ext))
-            };
-        }
-        catch
+        using var svg = new SKSvg();
+        using var stream = icon.OpenStream();
+        var picture = svg.Load(stream);
+        if (picture is null || picture.CullRect.IsEmpty)
         {
             return null;
         }
-    }
 
-    private static uint GetCategoryColor(string ext) => ext switch
-    {
-        // Documents
-        "pdf" => 0xFFE53935, // Red
-        "doc" or "docx" or "odt" or "rtf" or "pages" => 0xFF1E88E5, // Blue
-        "xls" or "xlsx" or "csv" or "tsv" or "ods" or "numbers" => 0xFF43A047, // Green
-        "ppt" or "pptx" or "odp" or "key" => 0xFFFB8C00, // Orange
-        "txt" or "log" or "md" or "markdown" or "nfo" or "readme" => 0xFF546E7A, // Slate Gray
+        var bounds = picture.CullRect;
+        var scale = pixelSize / Math.Max(bounds.Width, bounds.Height);
+        using var bitmap = new SKBitmap(new SKImageInfo(pixelSize, pixelSize));
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Translate((pixelSize - bounds.Width * scale) / 2, (pixelSize - bounds.Height * scale) / 2);
+        canvas.Scale(scale);
+        canvas.Translate(-bounds.Left, -bounds.Top);
+        canvas.DrawPicture(picture);
+        canvas.Flush();
 
-        // Code / Development
-        "cs" or "vb" or "fs" or "sln" or "csproj" or "vbproj" => 0xFF5E35B1, // Purple
-        "js" or "ts" or "jsx" or "tsx" or "mjs" => 0xFFFDD835, // Yellow
-        "html" or "htm" or "css" or "scss" or "sass" or "less" => 0xFFE64A19, // Deep Orange
-        "json" or "xml" or "yaml" or "yml" or "toml" or "ini" or "config" => 0xFFFFA000, // Amber
-        "py" or "pyw" or "java" or "c" or "cpp" or "h" or "hpp" or "rs" or "go" or "kt" or "swift" or "rb" or "php" => 0xFF00897B, // Teal
-        "sh" or "bat" or "cmd" or "ps1" or "psm1" or "vbs" => 0xFF263238, // Dark Slate
-
-        // Audio
-        "mp3" or "wav" or "flac" or "aac" or "ogg" or "wma" or "m4a" or "mid" or "midi" or "pls" or "m3u" or "xspf" => 0xFFFFB300, // Gold
-
-        // Video
-        "mp4" or "mkv" or "avi" or "mov" or "wmv" or "flv" or "webm" or "mpg" or "mpeg" or "3gp" or "m4v" => 0xFF8E24AA, // Violet
-
-        // Images
-        "png" or "jpg" or "jpeg" or "gif" or "bmp" or "svg" or "ico" or "webp" or "tiff" or "psd" or "ai" or "raw" => 0xFFD81B60, // Magenta/Pink
-
-        // Disk Images
-        "iso" or "img" or "vhd" or "vhdx" or "bin" or "cue" or "dmg" => 0xFF0288D1, // Light Blue
-
-        // Executables & System
-        "exe" or "msi" or "com" => 0xFF1565C0, // Navy Blue
-        "dll" or "sys" or "so" or "dylib" => 0xFF455A64, // Blue Gray
-
-        // Database
-        "db" or "sqlite" or "sqlite3" or "mdb" or "accdb" or "sql" => 0xFF2E7D32, // Dark Green
-
-        // Fonts
-        "ttf" or "otf" or "woff" or "woff2" or "eot" => 0xFF6D4C41, // Coffee Brown
-
-        _ => 0xFF78909C // Cool Gray
-    };
-
-    private static byte[]? RenderDocumentIconPng(uint accentColor)
-    {
-        const int width = 16;
-        const int height = 16;
-        var pixels = new uint[width * height];
-
-        // 16x16 Pixel Document Template
-        // Document Boundary: X: 2..13, Y: 1..14
-        // Fold at Top Right: X: 10..13, Y: 1..4
-        const uint border = 0xFF8A9BA8;
-        const uint body = 0xFFFFFFFF;
-        const uint foldBack = 0xFFD8E1E8;
-        const uint textLine = 0xFFCFD8DC;
-
-        for (var y = 1; y <= 14; y++)
-        {
-            for (var x = 2; x <= 13; x++)
-            {
-                // Top-right corner fold
-                if (x >= 10 && y <= 4 && (x - 9) >= (5 - y))
-                {
-                    continue;
-                }
-
-                var isBorder = x == 2 || x == 13 || y == 1 || y == 14 ||
-                               (y <= 4 && x == 9) || (x >= 10 && y == 5);
-
-                pixels[y * width + x] = isBorder ? border : body;
-            }
-        }
-
-        // Draw folded flap
-        pixels[2 * width + 10] = foldBack;
-        pixels[2 * width + 11] = foldBack;
-        pixels[3 * width + 10] = foldBack;
-        pixels[3 * width + 11] = foldBack;
-        pixels[3 * width + 12] = foldBack;
-        pixels[4 * width + 10] = foldBack;
-        pixels[4 * width + 11] = foldBack;
-        pixels[4 * width + 12] = foldBack;
-
-        // Draw text preview lines
-        for (var x = 4; x <= 8; x++)
-        {
-            pixels[3 * width + x] = textLine;
-            pixels[5 * width + x] = textLine;
-        }
-
-        for (var x = 4; x <= 11; x++)
-        {
-            pixels[7 * width + x] = textLine;
-        }
-
-        // Draw accent badge
-        for (var y = 9; y <= 12; y++)
-        {
-            for (var x = 4; x <= 11; x++)
-            {
-                pixels[y * width + x] = accentColor;
-            }
-        }
-
-        return EncodeBgraPixelsAsPng(pixels, width, height);
-    }
-
-    private static byte[]? RenderArchiveIconPng(int? installerSize = null)
-    {
-        const int size = 16;
-        const uint outline = 0xFF795335;
-        const uint lid = 0xFFEAB875;
-        const uint box = 0xFFC78949;
-        const uint label = 0xFFFFE6B9;
-        var pixels = new uint[size * size];
-
-        for (var y = 2; y <= 13; y++)
-        {
-            Array.Fill(pixels, outline, y * size + 1, 14);
-            if (y is > 2 and < 13 and not 6)
-            {
-                Array.Fill(pixels, y < 6 ? lid : box, y * size + 2, 12);
-            }
-        }
-
-        if (installerSize is { } pixelSize)
-        {
-            // Down arrow centred on the package.
-            Array.Fill(pixels, label, 4 * size + 7, 2);
-            Array.Fill(pixels, label, 5 * size + 7, 2);
-            Array.Fill(pixels, label, 6 * size + 7, 2);
-            Array.Fill(pixels, label, 7 * size + 7, 2);
-            Array.Fill(pixels, label, 8 * size + 5, 6);
-            Array.Fill(pixels, label, 9 * size + 6, 4);
-            Array.Fill(pixels, label, 10 * size + 7, 2);
-            var scaled = new uint[pixelSize * pixelSize];
-            for (var y = 0; y < pixelSize; y++)
-            {
-                for (var x = 0; x < pixelSize; x++)
-                {
-                    scaled[y * pixelSize + x] = pixels[y * size / pixelSize * size + x * size / pixelSize];
-                }
-            }
-
-            return EncodeBgraPixelsAsPng(scaled, pixelSize, pixelSize);
-        }
-        else
-        {
-            Array.Fill(pixels, label, 8 * size + 6, 4);
-            Array.Fill(pixels, label, 9 * size + 6, 4);
-        }
-
-        return EncodeBgraPixelsAsPng(pixels, size, size);
-    }
-
-    private static byte[]? EncodeBgraPixelsAsPng(uint[] pixels, int width, int height)
-    {
-        using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
-        pixels.AsSpan().CopyTo(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bitmap.GetPixelSpan()));
         using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
         return encoded?.ToArray();
     }

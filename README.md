@@ -91,7 +91,7 @@ byte[]? installationPackage = FileTypeIconRenderer.RenderInstallationPackage(32)
 byte[]? resized = ImageConvert.TryResizeToPng(encodedImage, 64, 64, nearestNeighbor: true);
 ```
 
-The icon renderer produces self-contained PNGs at the requested size (1–256 pixels). The resizing operation preserves the requested dimensions, supports linear or nearest-neighbor sampling, and enforces a decoded-pixel budget. File-type artwork incorporates BSD-2-Clause artwork from SkyCD, with the original license included in the package.
+The icon renderer uses [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) artwork from `IconifyBundle.MaterialIconTheme` and rasterizes it with Svg.Skia directly at the requested size (1–256 pixels). The resizing operation independently supports linear or nearest-neighbor sampling and enforces a decoded-pixel budget. The Material Icon Theme MIT license and the license for the file-extension associations adapted from SkyCD are included in the package.
 
 ## Testing & Quality
 

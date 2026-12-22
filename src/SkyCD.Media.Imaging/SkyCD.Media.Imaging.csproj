@@ -11,8 +11,10 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="../../LICENSE;../../README.md;Icons/LICENSE-SkyCD.txt" Pack="true" PackagePath="" />
+        <None Include="../../LICENSE;../../README.md;Icons/LICENSE-SkyCD.txt;Icons/LICENSE-MaterialIconTheme.txt" Pack="true" PackagePath="" />
         <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
+        <PackageReference Include="IconifyBundle.MaterialIconTheme" Version="0.3.1" />
+        <PackageReference Include="Svg.Skia" Version="5.1.1" />
         <PackageReference Include="SkiaSharp" Version="3.119.4" />
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
     </ItemGroup>
