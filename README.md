@@ -15,18 +15,15 @@ SkyCD.Media.Imaging produces the small pictures a catalog shows next to its entr
 
 ## Installation
 
-### From the SkyCD NuGet feed
+### From NuGet.org
 
-The workflow publishes the package to GitHub Packages on every push to `main` (`.github/workflows/ci.yml`, `publish` job). GitHub Packages requires a token with the `read:packages` scope even for public packages, so register the feed with your GitHub credentials:
+The package is published to [NuGet.org](https://www.nuget.org/packages/SkyCD.Media.Imaging) through Trusted Publishing.
 
-```powershell
-dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.Media.Imaging
+```sh
+dotnet add package SkyCD.Media.Imaging --version 0.2.1
 ```
 
-SkyCD consumer repositories add the feed under the source name `skycd` and list `SkyCD.Media.Imaging` in a `packageSourceMapping` entry for it, which keeps SkyCD packages on that feed and everything else on nuget.org.
-
-The `publish` job creates a `v<version>` git tag and a GitHub release on the commit that produced each published package, so `0.1.1` is tagged `v0.1.1`. The version string comes from `<Version>0.1.1</Version>` in the library project, which the `pack` step feeds to `dotnet nuget push --skip-duplicate`. Add `--version 0.1.1` only when you know that build is on the feed, otherwise use the path below.
+The release workflow publishes a new package version after the Windows, Linux and macOS ARM64 checks pass on a push to main. It creates the corresponding `v<version>` Git tag and GitHub release.
 
 ### From source
 
@@ -105,9 +102,9 @@ dotnet test SkyCD.Media.Imaging.slnx --configuration Release --no-build
 dotnet pack src/SkyCD.Media.Imaging --configuration Release --no-build --output artifacts
 ```
 
-- The single `package` job runs on `ubuntu-latest`, with `actions/setup-dotnet@v6` reading `global.json`. The `publish` job also runs on `ubuntu-latest`, requests `packages: write`, and installs the .NET SDK version the workflow pins; the workflow default is `permissions: contents: read`.
-- On a push, `actions/upload-artifact@v7` uploads `artifacts/*.nupkg` with `if-no-files-found: error`, and the `publish` job pushes it to `https://nuget.pkg.github.com/SkyCD/index.json` with `--skip-duplicate`. This workflow has no SBOM or signing gate.
-- `tests/SkyCD.Media.Imaging.Tests` sets `Nullable` to `enable` and `ImplicitUsings` to `disable`, and runs on xUnit: `xunit` 2.9.3, `xunit.runner.visualstudio` 4.0.1, `Microsoft.NET.Test.Sdk` 18.11.0, `coverlet.collector` 10.1.0. Seven `[Fact]` methods and two `[Theory]` methods with five `[InlineData]` rows give twelve cases.
+- The `package` job runs on Linux, Windows and macOS ARM64, with `actions/setup-dotnet@v6` reading `global.json`. The `publish` job also runs on `ubuntu-latest`, requests `id-token: write` for Trusted Publishing, and installs the .NET SDK version the workflow pins; the workflow default is `permissions: contents: read`.
+- On a push, the Linux runner uses `actions/upload-artifact@v7` to upload `artifacts/*.nupkg` with `if-no-files-found: error`, and the `publish` job pushes it to NuGet.org using Trusted Publishing with `--skip-duplicate`. This workflow has no SBOM or signing gate.
+- `tests/SkyCD.Media.Imaging.Tests` sets `Nullable` to `enable` and `ImplicitUsings` to `disable`, and runs on xUnit: `xunit` 2.9.3, `xunit.runner.visualstudio` 4.0.1, `Microsoft.NET.Test.Sdk` 18.11.0, `coverlet.collector` 10.1.0. Ten `[Fact]` methods and four `[Theory]` methods with eleven `[InlineData]` rows give 21 cases.
 - The tests assert outputs. The cover tests assert the JPEG container, the exact downscaled size, a white pixel at the origin, and two exception messages; the converter tests assert size and alpha preservation, the pixel limit boundary at 31 versus 32 pixels, and the rejection of a mismatched input format and of an unsupported output format; the document test asserts that `EncodePng` returns null before any drawing, the drawn character count, and a 200x283 PNG.
 - Restore is locked: `Directory.Build.props` sets `RestorePackagesWithLockFile`, and both projects commit a `packages.lock.json` with resolved versions and content hashes, which is what `--locked-mode` checks against. The library pins `SkiaSharp` 3.119.4, `SkiaSharp.NativeAssets.Linux` 3.119.4 and `BitMiracle.LibTiff.NET` 2.4.660 in `src/SkyCD.Media.Imaging/SkyCD.Media.Imaging.csproj`.
 - Formatting is enforced by `.editorconfig` through `dotnet format`. Neither `Directory.Build.props` nor the projects set `TreatWarningsAsErrors`.
