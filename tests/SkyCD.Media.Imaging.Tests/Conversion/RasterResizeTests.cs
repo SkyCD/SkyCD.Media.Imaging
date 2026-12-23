@@ -62,7 +62,7 @@ public sealed class RasterResizeTests
     {
         using var source = new MemoryStream(
             "<svg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'><path fill='#ff0000' d='M0 0h12v6H0z'/></svg>"u8.ToArray());
-        var png = SvgRasterizer.RenderPng(source, 32, 32);
+        var png = SvgRasterizer.Render(source, 32, 32, ImageFormat.Png);
         Assert.NotNull(png);
         using var bitmap = SKBitmap.Decode(png);
         Assert.Equal(32, bitmap.Width);
@@ -71,6 +71,28 @@ public sealed class RasterResizeTests
         Assert.Equal(0, bitmap.GetPixel(16, 0).Alpha);
         Assert.True(source.CanRead);
         source.Position = 0;
-        Assert.Null(SvgRasterizer.RenderPng(source, 32, 32, maximumPixels: 1023));
+        Assert.Null(SvgRasterizer.Render(source, 32, 32, ImageFormat.Png, maximumPixels: 1023));
+        Assert.Null(SvgRasterizer.Render(source, 32, 32, ImageFormat.Tiff));
+    }
+
+    [Theory]
+    [InlineData(ImageFormat.Png, SKEncodedImageFormat.Png)]
+    [InlineData(ImageFormat.Jpeg, SKEncodedImageFormat.Jpeg)]
+    [InlineData(ImageFormat.WebP, SKEncodedImageFormat.Webp)]
+    public void RasterizesSvgToRequestedFormat(ImageFormat output, SKEncodedImageFormat expected)
+    {
+        using var source = new MemoryStream(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'><path fill='#ff0000' d='M0 0h12v6H0z'/></svg>"u8.ToArray());
+
+        var rendered = SvgRasterizer.Render(source, 32, 16, output);
+
+        Assert.NotNull(rendered);
+        using var data = SKData.CreateCopy(rendered);
+        using var codec = SKCodec.Create(data);
+        Assert.NotNull(codec);
+        Assert.Equal(expected, codec.EncodedFormat);
+        Assert.Equal(32, codec.Info.Width);
+        Assert.Equal(16, codec.Info.Height);
+        Assert.True(source.CanRead);
     }
 }

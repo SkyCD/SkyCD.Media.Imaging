@@ -55,7 +55,7 @@ public static class Convert
         return encoded?.ToArray();
     }
 
-    private static SKEncodedImageFormat? GetOutputFormat(ImageFormat format) => format switch
+    internal static SKEncodedImageFormat? GetOutputFormat(ImageFormat format) => format switch
     {
         ImageFormat.Png => SKEncodedImageFormat.Png,
         ImageFormat.Jpeg => SKEncodedImageFormat.Jpeg,

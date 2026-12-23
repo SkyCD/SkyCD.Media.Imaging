@@ -87,11 +87,11 @@ using SkyCD.Media.Imaging.Rendering;
 using SkyCD.Media.Imaging.Conversion;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 
-byte[]? png = SvgRasterizer.RenderPng(svgStream, 64, 64);
+byte[]? png = SvgRasterizer.Render(svgStream, 64, 64, ImageFormat.Png);
 byte[]? resized = ImageConvert.TryResize(encodedImage, 64, 64, ImageFormat.WebP, nearestNeighbor: true);
 ```
 
-SVG artwork is rasterized directly at the requested dimensions with transparent padding and preserved aspect ratio. Raster resizing supports PNG, JPEG, and WebP output with linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
+SVG artwork is rasterized directly at the requested dimensions with preserved aspect ratio and transparent padding when the output format supports it. SVG rasterization and raster resizing both support PNG, JPEG, and WebP output. Raster resizing also supports linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
 
 ## Testing & Quality
 
