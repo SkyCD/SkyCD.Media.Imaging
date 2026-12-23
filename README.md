@@ -80,6 +80,19 @@ byte[]? png = ImageConvert.TryConvert(tiffBytes, ImageFormat.Tiff, ImageFormat.P
 - The document page reports, it does not fail. `TryCreate` returns null when the surface or the `sans-serif` typeface is unavailable, `EncodePng` returns null while `DrawnCharacters` is zero, and `TryDrawText` and `TryDrawToken` return false once the baseline passes the bottom margin (`IsFinished`) or `maxCharacters` is reached. Page metrics come from the width alone: margin `max(8, width / 12)`, font size `max(8, width / 40)`, line height `1.35` times the font size, height the width rounded to the A-series aspect.
 - `Render` and `TryDrawText` take a `CancellationToken` and test it between stages, not inside Skia; `TryDrawToken` has no token. `DocumentThumbnailRenderer` is `IDisposable` and owns its surface, paints, fonts and typefaces, and it keeps the draw cursor and character count as instance state, so one page is drawn by one caller and disposed by it.
 
+### SVG rasterization and raster resizing
+
+```csharp
+using SkyCD.Media.Imaging.Rendering;
+using SkyCD.Media.Imaging.Conversion;
+using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
+
+byte[]? png = SvgRasterizer.Render(svgStream, 64, 64, ImageFormat.Png);
+byte[]? resized = ImageConvert.TryResize(encodedImage, 64, 64, ImageFormat.WebP, nearestNeighbor: true);
+```
+
+SVG artwork is rasterized directly at the requested dimensions with preserved aspect ratio and transparent padding when the output format supports it. SVG rasterization and raster resizing both support PNG, JPEG, and WebP output. Raster resizing also supports linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
+
 ## Testing & Quality
 
 `.github/workflows/ci.yml`, displayed as "Imaging package", runs these commands in this order:
