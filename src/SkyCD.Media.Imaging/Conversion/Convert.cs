@@ -18,13 +18,7 @@ public static class Convert
         long maximumPixels = DefaultMaximumPixels)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
-        var encoder = formatOut switch
-        {
-            ImageFormat.Png => SKEncodedImageFormat.Png,
-            ImageFormat.Jpeg => SKEncodedImageFormat.Jpeg,
-            ImageFormat.WebP => SKEncodedImageFormat.Webp,
-            _ => (SKEncodedImageFormat?)null
-        };
+        var encoder = GetOutputFormat(formatOut);
         if (source.IsEmpty || encoder is null)
         {
             return null;
@@ -32,43 +26,45 @@ public static class Convert
 
         using var bitmap = formatIn == ImageFormat.Tiff
             ? TryDecodeTiff(source, maximumPixels)
-            : TryDecodeWithSkia(source.Span, formatIn, maximumPixels);
+            : TryDecodeWithSkia(source.Span, maximumPixels, formatIn);
         using var encoded = bitmap?.Encode(encoder.Value, 100);
         return encoded?.ToArray();
     }
 
     /// <summary>
-    /// Resizes the first frame of an encoded image to the exact requested dimensions and encodes it as PNG.
+    /// Resizes the first frame of an encoded image to the exact requested dimensions and encodes it as PNG, JPEG, or WebP.
     /// Nearest-neighbor sampling preserves pixel art; linear sampling is the default.
+    /// Returns null for unsupported output formats, undecodable inputs, or images outside the pixel limit.
     /// </summary>
-    public static byte[]? TryResizeToPng(ReadOnlyMemory<byte> source, int width, int height,
+    public static byte[]? TryResize(ReadOnlyMemory<byte> source, int width, int height, ImageFormat formatOut,
         bool nearestNeighbor = false, long maximumPixels = DefaultMaximumPixels)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
-        if (source.IsEmpty || (long)width * height > maximumPixels)
+        var encoder = GetOutputFormat(formatOut);
+        if (source.IsEmpty || encoder is null || (long)width * height > maximumPixels)
         {
             return null;
         }
 
-        using var data = SKData.CreateCopy(source.Span);
-        using var codec = SKCodec.Create(data);
-        if (codec is null || codec.Info.Width <= 0 || codec.Info.Height <= 0 ||
-            (long)codec.Info.Width * codec.Info.Height > maximumPixels)
-        {
-            return null;
-        }
-
-        using var bitmap = SKBitmap.Decode(codec);
+        using var bitmap = TryDecodeWithSkia(source.Span, maximumPixels);
         using var resized = bitmap?.Resize(new SKImageInfo(width, height),
             new SKSamplingOptions(nearestNeighbor ? SKFilterMode.Nearest : SKFilterMode.Linear));
-        using var encoded = resized?.Encode(SKEncodedImageFormat.Png, 100);
+        using var encoded = resized?.Encode(encoder.Value, 100);
         return encoded?.ToArray();
     }
 
+    private static SKEncodedImageFormat? GetOutputFormat(ImageFormat format) => format switch
+    {
+        ImageFormat.Png => SKEncodedImageFormat.Png,
+        ImageFormat.Jpeg => SKEncodedImageFormat.Jpeg,
+        ImageFormat.WebP => SKEncodedImageFormat.Webp,
+        _ => null
+    };
+
     private static SKBitmap? TryDecodeWithSkia(
-        ReadOnlySpan<byte> source, ImageFormat formatIn, long maximumPixels)
+        ReadOnlySpan<byte> source, long maximumPixels, ImageFormat? formatIn = null)
     {
         var expectedFormat = formatIn switch
         {
@@ -80,14 +76,14 @@ public static class Convert
             ImageFormat.Gif => SKEncodedImageFormat.Gif,
             _ => (SKEncodedImageFormat?)null
         };
-        if (expectedFormat is null)
+        if (formatIn is not null && expectedFormat is null)
         {
             return null;
         }
 
         using var data = SKData.CreateCopy(source);
         using var codec = SKCodec.Create(data);
-        if (codec is null || codec.EncodedFormat != expectedFormat.Value)
+        if (codec is null || (expectedFormat is { } expected && codec.EncodedFormat != expected))
         {
             return null;
         }

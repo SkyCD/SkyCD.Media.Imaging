@@ -1,6 +1,7 @@
 using System.IO;
 using SkiaSharp;
 using SkyCD.Media.Imaging.Rendering;
+using SkyCD.Media.Imaging.Conversion;
 using Xunit;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 
@@ -14,13 +15,46 @@ public sealed class RasterResizeTests
         using var original = new SKBitmap(2, 2);
         original.Erase(SKColors.Red);
         using var png = original.Encode(SKEncodedImageFormat.Png, 100);
-        var output = ImageConvert.TryResizeToPng(png.ToArray(), 8, 4, nearestNeighbor: true);
+        var output = ImageConvert.TryResize(png.ToArray(), 8, 4, ImageFormat.Png, nearestNeighbor: true);
         Assert.NotNull(output);
         using var bitmap = SKBitmap.Decode(output);
         Assert.Equal(8, bitmap.Width);
         Assert.Equal(4, bitmap.Height);
         Assert.Equal(SKColors.Red, bitmap.GetPixel(7, 3));
-        Assert.Null(ImageConvert.TryResizeToPng(png.ToArray(), 8, 4, maximumPixels: 31));
+        Assert.Null(ImageConvert.TryResize(png.ToArray(), 8, 4, ImageFormat.Png, maximumPixels: 31));
+    }
+
+    [Theory]
+    [InlineData(ImageFormat.Png, SKEncodedImageFormat.Png)]
+    [InlineData(ImageFormat.Jpeg, SKEncodedImageFormat.Jpeg)]
+    [InlineData(ImageFormat.WebP, SKEncodedImageFormat.Webp)]
+    public void ResizesToRequestedFormat(ImageFormat output, SKEncodedImageFormat expected)
+    {
+        using var original = new SKBitmap(2, 2);
+        original.Erase(SKColors.Red);
+        using var png = original.Encode(SKEncodedImageFormat.Png, 100);
+
+        var resized = ImageConvert.TryResize(png.ToArray(), 8, 4, output);
+
+        Assert.NotNull(resized);
+        using var data = SKData.CreateCopy(resized);
+        using var codec = SKCodec.Create(data);
+        Assert.NotNull(codec);
+        Assert.Equal(expected, codec.EncodedFormat);
+        Assert.Equal(8, codec.Info.Width);
+        Assert.Equal(4, codec.Info.Height);
+    }
+
+    [Fact]
+    public void ResizeRejectsUnsupportedOutputAndOversizedInput()
+    {
+        using var original = new SKBitmap(8, 4);
+        using var png = original.Encode(SKEncodedImageFormat.Png, 100);
+        var source = png.ToArray();
+
+        Assert.Null(ImageConvert.TryResize(source, 2, 2, ImageFormat.Tiff));
+        Assert.Null(ImageConvert.TryResize(source, 2, 2, ImageFormat.Png, maximumPixels: 31));
+        Assert.Null(ImageConvert.TryResize(new byte[] { 1, 2, 3 }, 2, 2, ImageFormat.WebP));
     }
 
     [Fact]

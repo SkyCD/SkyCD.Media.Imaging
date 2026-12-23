@@ -84,13 +84,14 @@ byte[]? png = ImageConvert.TryConvert(tiffBytes, ImageFormat.Tiff, ImageFormat.P
 
 ```csharp
 using SkyCD.Media.Imaging.Rendering;
+using SkyCD.Media.Imaging.Conversion;
 using ImageConvert = SkyCD.Media.Imaging.Conversion.Convert;
 
 byte[]? png = SvgRasterizer.RenderPng(svgStream, 64, 64);
-byte[]? resized = ImageConvert.TryResizeToPng(encodedImage, 64, 64, nearestNeighbor: true);
+byte[]? resized = ImageConvert.TryResize(encodedImage, 64, 64, ImageFormat.WebP, nearestNeighbor: true);
 ```
 
-SVG artwork is rasterized directly at the requested dimensions with transparent padding and preserved aspect ratio. Raster resizing supports linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
+SVG artwork is rasterized directly at the requested dimensions with transparent padding and preserved aspect ratio. Raster resizing supports PNG, JPEG, and WebP output with linear and nearest-neighbor sampling. Both operations enforce a pixel budget.
 
 ## Testing & Quality
 
