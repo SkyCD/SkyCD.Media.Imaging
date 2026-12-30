@@ -20,7 +20,7 @@ SkyCD.Media.Imaging produces the small pictures a catalog shows next to its entr
 The package is published to [NuGet.org](https://www.nuget.org/packages/SkyCD.Media.Imaging) through Trusted Publishing.
 
 ```sh
-dotnet add package SkyCD.Media.Imaging --version 0.2.1
+dotnet add package SkyCD.Media.Imaging --version 0.2.2
 ```
 
 The release workflow publishes a new package version after the Windows, Linux and macOS ARM64 checks pass on a push to main. It creates the corresponding `v<version>` Git tag and GitHub release.
