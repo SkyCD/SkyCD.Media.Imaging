@@ -2,7 +2,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
-        <Version>0.2.1</Version>
+        <Version>0.2.2</Version>
         <PackageId>SkyCD.Media.Imaging</PackageId>
         <Authors>SkyCD</Authors>
         <PackageTags>imaging;media;image-processing;thumbnails;cover-art;svg;skia;png;jpeg;webp;tiff</PackageTags>
